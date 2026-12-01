@@ -1,0 +1,59 @@
+name: Rakit APK
+
+on:
+  push:
+    branches: [main]
+    paths: ['source.zip', '.github/workflows/build.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Buka source.zip
+        run: |
+          if [ ! -f source.zip ]; then echo "::error::source.zip belum diunggah"; exit 1; fi
+          unzip -q source.zip -d proyek
+
+      - name: Siapkan kunci tanda tangan
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Secrets KEYSTORE_BASE64 atau KEYSTORE_PASSWORD belum diisi"; exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/kunci.p12"
+
+      - name: Pasang Gradle
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/gradle.zip" https://services.gradle.org/distributions/gradle-8.9-bin.zip
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-8.9/bin" >> "$GITHUB_PATH"
+
+      - name: Uji dan rakit APK
+        working-directory: proyek
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/kunci.p12
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: gradle --no-daemon testReleaseUnitTest assembleRelease
+
+      - name: Terbitkan APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK="Once-v${GITHUB_RUN_NUMBER}.apk"
+          TAG="v${GITHUB_RUN_NUMBER}"
+          cp proyek/app/build/outputs/apk/release/app-release.apk "$APK"
+          gh release create "$TAG" "$APK" --title "Once $TAG" --notes "Ketuk file .apk di bawah untuk mengunduh." --latest \
+            || gh release upload "$TAG" "$APK" --clobber
