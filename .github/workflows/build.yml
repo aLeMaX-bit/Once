@@ -46,7 +46,14 @@ jobs:
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/kunci.p12
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: gradle --no-daemon testReleaseUnitTest assembleRelease
+        run: |
+          # Server unduhan pustaka kadang gagal sesaat; coba sampai 3 kali.
+          for i in 1 2 3; do
+            gradle --no-daemon testReleaseUnitTest assembleRelease && exit 0
+            echo "Percobaan $i gagal, mengulang..."
+            sleep 20
+          done
+          exit 1
 
       - name: Terbitkan APK
         env:
