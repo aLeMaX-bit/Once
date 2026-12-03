@@ -62,5 +62,11 @@ jobs:
           APK="Once-v${GITHUB_RUN_NUMBER}.apk"
           TAG="v${GITHUB_RUN_NUMBER}"
           cp proyek/app/build/outputs/apk/release/app-release.apk "$APK"
-          gh release create "$TAG" "$APK" --title "Once $TAG" --notes "Ketuk file .apk di bawah untuk mengunduh." --latest \
+          # Catatan rilis = pesan commit (tanpa baris atribusi); dibaca aplikasi saat cek pembaruan.
+          NOTES="$(git log -1 --format=%B | grep -v -E '^(Co-Authored-By|Claude-Session)' || true)"
+          if [ -z "$(echo "$NOTES" | tr -d '[:space:]')" ]; then
+            NOTES="Pembaruan Once."
+          fi
+          printf '%s\n\nKetuk file .apk di bawah untuk mengunduh.\n' "$NOTES" > "$RUNNER_TEMP/catatan.txt"
+          gh release create "$TAG" "$APK" --title "Once $TAG" --notes-file "$RUNNER_TEMP/catatan.txt" --latest \
             || gh release upload "$TAG" "$APK" --clobber
