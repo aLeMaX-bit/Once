@@ -1,4 +1,92 @@
-# Rencana Once: daftar keinginan yang menunggu "iya"
+# Catatan pekerjaan Once
+
+## Belum dikerjakan (dicatat atas permintaan pemilik)
+- **Notifikasi ke HP lain** (misalnya saat resi/DFOD baru ditambahkan atau DONE) — ditambahkan
+  di tahap 2 bersama login dan sinkronisasi dua HP (perlu Supabase atau Firebase).
+  Sampai saat itu nominal DFOD hanya tampil di Beranda dan daftar.
+- Tahap 3: tampilan penyimpanan dan hapus otomatis (1/3/7 hari atau mati).
+
+## Aturan resi
+- 2 huruf dari JY, JX, JD, JO, JZ, JJ + 10 angka, atau 10 angka berawalan 13.
+- Selain itu ditolak (dianggap salah baca barcode).
+
+## Verifikasi saat scan
+- QR + barcode 128 sama: pasti (tulisan di bawah barcode diabaikan).
+- QR + barcode berbeda / dua resi: ditolak, foto ulang.
+- Barcode 128 saja, QR saja, atau tulisan saja: dialog "cek nomor resi", tombol Sudah cocok / Foto ulang.
+- Tulisan di bawah barcode tidak pernah menolak; hanya menguatkan di menu Cek.
+
+## Gaya tampilan (minimalis)
+- Satu baris atas di setiap menu: judul di kiri, tanggal ringkas dengan panah di kanan (`topBar` di MainActivity).
+- Kartu datar abu sangat muda dengan garis tipis (`card()` di Ui.kt); nama warna GLASS_* dipertahankan tetapi isinya datar.
+- Tombol dan pilihan pendek (tombol 38-44dp, Segmented 38dp). Pengaturan memakai baris: nama di kiri, pilihan di kanan (`settingRow`).
+- Edit/Hapus berada di baris resi pada kartu Beranda; panah ‹ › di baris yang sama dengan tombol utama di menu Barcode dan Foto.
+
+## Menu bawah (3 menu) dan Beranda
+- Menu bawah: Beranda, Paket, Pengaturan. Ruang kosong disiapkan untuk menu baru.
+- Paket = Resi (salin, edit, hapus) + Barcode + Foto + Cek, dipilih lewat baris pilihan di atas; COD | OG dipakai bersama semua bagian.
+- Beranda: total uang, DONE, lalu tombol COD dan OG besar yang memenuhi sisa layar.
+- Pembaruan: cek otomatis tiap aplikasi dibuka dengan jeda 10 menit (terpisah dari cek manual); rilis baru disimpan di pengaturan supaya bar hijau langsung muncul saat aplikasi dibuka lagi.
+
+## Menu -H (paket COD tertunda)
+- Menu bawah ke-4. Isinya: jumlah paket + DONE sendiri, pilihan -1H | -2H | -3H | -4H+, tombol "Ambil Gambar" besar (membuka kamera Foto COD), lalu Resi | Barcode | Foto | Cek (kode yang sama dengan menu Paket, hanya penyimpanannya berbeda).
+- Menu -H hanya mencatat nomor resi dan foto: tanpa COD/NON COD, nominal, atau DFOD (`FormActivity.simple`). Daftar, Barcode, dan Foto menampilkan umur -H, bukan uang. Data -H lama yang punya nominal tetap aman; nominalnya hanya tidak ditampilkan.
+- Penyimpanan terpisah: `data_h.json` (Space.H); folder foto dipakai bersama karena nama foto unik. Hanya di HP ini, tidak dikirim ke mana pun.
+- Umur otomatis: tiap data menyimpan tanggal foto dan `hBase` (-H saat difoto). Umur pada hari D = hBase + selisih hari. Difoto -1H hari ini tampil -2H besok, dst. Kelompok -4H+ berisi umur 4 ke atas; saat memotret dari sana dipilih -4H sampai -7H.
+- Tanggal di baris atas = tampilan pada hari itu (paket yang difoto sesudahnya tidak ikut).
+- Cek resi kembar hanya di dalam -H. Paket di -H tidak masuk total, DONE, atau daftar Beranda/Paket.
+- Paket tetap ada sampai dihapus (hapus otomatis menunggu tahap 3).
+
+## Pengaturan dan pintasan layar utama
+- Pengaturan terdiri dari tiga kartu (umum, pintasan, pembaruan) yang berbagi seluruh tinggi layar: kartu dan barisnya diberi `weight` sehingga melebar mengisi ruang kosong; bila layar pendek halaman tetap bisa digulir.
+- Kartu "Pintasan layar utama": tombol -1H sampai -7H (empat di baris atas, tiga di bawah; tinggi tombol tetap, bloknya ditengahkan di kartu — jangan memakai tombol berbobot di dalam baris berbobot, baris atas sempat menghilang). Tiap ketukan memanggil `Shortcuts.pin` (ShortcutManagerCompat.requestPinShortcut); Android menampilkan pertanyaan "Tambahkan".
+- Ikon pintasan digambar di kode (merah, tulisan "COD" dan -H). Membuka pintasan = MainActivity (launchMode singleTop) menerima aksi `id.once.app.action.H_PHOTO` dengan extra `h`, membuka menu -H lalu langsung kamera Foto COD dengan -H itu (`openFromShortcut`).
+- Android sebelum 8.0 memakai izin INSTALL_SHORTCUT. Beberapa HP (Oppo/Realme/Xiaomi) menyaring pintasan lewat izin "Pintasan layar utama" di Info aplikasi.
+
+## Kamera
+- Kamera HP mengukur cahaya supaya bagian paling terang tidak terbakar, jadi ruangan gelap tampak gelap. `brighten()` di CameraActivity menaikkan kompensasi eksposur tetap 1 EV (`Exposure.DEFAULT_EV`) untuk pratinjau, scan, dan foto; bila HP tidak mendukung, kecerahan bawaan dipakai.
+- Geseran "Kecerahan" sempat ada (v19-v20) lalu DIHAPUS atas permintaan pengguna ("tidak ada gunanya"): jangan ditambahkan lagi. Kecerahan maksimal tetap (v18) membuat gambar silau.
+- Layar kamera disusun dari tiga bagian berurutan di satu kolom: bar atas, bingkai bidik (`FrameCorners`, bertinggi sisa), bar bawah. Empat sudut bingkai putih membulat (dengan bayangan tipis) selalu berada di ruang bidik yang kosong, tidak bertabrakan dengan tombol kembali atau tombol potret. Bar atas/bawah hitam 33% dengan sudut dalam membulat.
+- PELAJARAN PENTING: `View(this)` kosong dengan tinggi WRAP memenuhi seluruh tinggi yang tersedia (perilaku bawaan `View.getDefaultSize`). Pengisi/spacer harus diberi `height = 0`. Pengisi di baris pilihan kamera yang bertinggi WRAP membuat bar atas setinggi layar: seluruh pratinjau tertutup lapisan hitam transparan (kamera tampak gelap) dan saklar "Scan Langsung Foto" tampil di tengah layar. Hal yang sama sempat menghilangkan baris -1H..-4H di Pengaturan.
+- Untuk ruangan sangat gelap ada tombol Senter.
+
+## Aturan kerja dengan pengguna
+- Sejak 9 Des 2026: untuk setiap revisi atau tambahan berikutnya, TANYA DULU apakah mau dibuat dan apakah ada tambahan; jangan langsung membangun. Perintah eksplisit yang jelas (mis. "hapus bar ini") boleh langsung dikerjakan.
+- Kata "iya" dari pengguna = izin membangun setelah pembahasan; selain itu jangan.
+
+## Rencana berikutnya (diputuskan pengguna 9 Des 2026 21:20, BELUM dibangun; tunggu kata "iya")
+Formulir paket (FormActivity), mode tambah baru:
+- Tombol bawah satu baris: **Batal | Unggah | Tambah**. Tambah tetap merah dan paling besar.
+- **Tambah** = simpan paket lalu langsung buka kamera lagi untuk paket berikutnya (menu -H: -H yang sama; menu Paket: jenis COD/OG yang sama). Bila data belum lengkap atau resi kembar, tetap ditolak dan tidak lanjut ke kamera. Tombol kembali di kamera = pulang ke daftar (paket yang sudah tersimpan tetap ada).
+- **Unggah** = perilaku Tambah yang lama: simpan lalu kembali ke daftar.
+- Mode edit (tombol Edit): cukup satu tombol "Simpan", tanpa Tambah dan Unggah.
+- Bunyi kecil tanda berhasil: saat Tambah menyimpan, dan setiap kali scan otomatis berhasil mengambil foto di kamera. Mengikuti pengaturan "Suara dan getar"? (belum ditanyakan; tanya sebelum membangun).
+
+## Rencana Fase 2: login, sinkron cloud, notifikasi (diputuskan pengguna 10-11 Des 2026, BELUM dibangun; tunggu kata "iya")
+- Server: **Supabase gratis** (login, database, foto). Daftar dengan akun GitHub yang sudah ada. Proyek gratis dijeda bila 7 hari tidak dipakai (bisa dipulihkan 90 hari). Batas gratis: database 500 MB, foto 1 GB.
+- Pemakai: 1 kurir (mengisi/mengedit/menghapus di cloud) + 1 admin (HANYA MELIHAT, dijaga di server lewat aturan akses, bukan hanya tombol). Kurir lain di masa depan hanya memakai menu -H (lokal), tanpa cloud.
+- Login: **username = nomor induk karyawan + kata sandi buatan sendiri**, tanpa Gmail/email. Aplikasi menambahkan alamat tersembunyi di belakang username (Supabase hanya mengenal email/HP). Akun dibuat sendiri oleh pengguna di dasbor Supabase (tidak ada layar daftar); lupa kata sandi = diganti di dasbor. Perlu diuji apakah Supabase menerima bentuk alamat tersembunyinya; cadangan disiapkan.
+- Tampilan: belum login = hanya menu **-H** dan **Pengaturan** (tombol Masuk di Pengaturan). Setelah login: Beranda, Paket, -H, Pengaturan. Data lokal lama tidak dihapus, hanya tersembunyi sampai login. Tetap masuk sampai Keluar; tetap bisa dipakai tanpa sinyal.
+- Disinkronkan: resi, nominal, foto, DONE. Menu -H TIDAK disinkronkan (tetap lokal per HP).
+- Foto: **unggah file persis seperti di HP, tanpa dikompres/dikecilkan lagi** (sudah JPEG q90 bercap dari Stamp.kt). Foto asli tetap di HP. Salinan di cloud dihapus otomatis setelah N hari oleh aplikasi kurir saat dibuka (tanpa penjadwal server). Perkiraan: maksimal 20 paket/hari (COD+OG) x 2-5 MB = 40-100 MB/hari; N=7 hari = 280-700 MB (di bawah 1 GB). Ukuran foto sebenarnya BELUM diukur: ukur saat tes pertama dan sesuaikan N.
+- Tanpa sinyal: paket disimpan di HP dulu lalu diunggah otomatis (antrean).
+- Notifikasi ke HP admin (langkah terpisah setelah sinkron berjalan): push langsung (Firebase Cloud Messaging, gratis), paket baru digabung + satu notifikasi saat DONE (usulan, menunggu konfirmasi).
+- Urutan: 2a masuk/keluar + tampilan bertahap + unggah + tampilan admin + pembersihan foto lama; 2b notifikasi.
+- (11 Des 2026 07:34) Jawaban pengguna: nomor induk karyawan = nomor pegawai kantor (BUKAN KTP); notifikasi memakai usulan di atas; Pengaturan harus punya **hapus otomatis** dan **hapus manual** untuk foto di cloud (hanya akun kurir; admin tidak melihat kartu ini). Hapus hanya salinan cloud; foto asli di HP kurir dan data resi/nominal tetap. Usulan rinci (menunggu konfirmasi): hapus otomatis Hidup/Mati (awal Hidup), setelah 3/5/7 hari (awal 7, maksimal 7 karena batas 1 GB), tombol "Hapus foto di cloud sekarang" (lebih dari X hari atau semua, dengan konfirmasi), dan baris "Terpakai: ... dari 1 GB".
+
+- (11 Des 2026) Skema server ada di `supabase/schema.sql` (aman dijalankan ulang; sudah diuji di Postgres 16 dengan peran tiruan: admin tidak bisa tulis/ubah/hapus, tanpa profil tidak bisa apa-apa, anon ditolak). Tabel `profiles` (peran courier/admin), `parcels` (kolom utama + `extra` jsonb + tanda `deleted` + `photo_ok`), `days` (DONE), bucket pribadi `photos` (JPEG, maks 20 MB), fungsi `my_role()` dan `photo_usage()`. Perubahan paket dari HP kurir memakai upsert `POST /rest/v1/parcels?on_conflict=id` (Prefer: resolution=merge-duplicates); `updated_at` diisi server (trigger), HP admin menarik `updated_at > terakhir`.
+- Alamat email tersembunyi: `NIK@once.test` (`.test` = TLD cadangan RFC 2606, tidak pernah ada, jadi tidak ada surat nyasar). Supabase hanya memeriksa domain saat mengirim email; akun buatan dasbor dengan "Auto Confirm User" tidak mengirim email. Bila dasbor menolak, cadangan: `namagmail+NIK@gmail.com`; karena itu pola alamat dibuat sebagai konfigurasi (`{u}` diganti username).
+- Kunci: URL proyek dan kunci publik (anon/publishable) memang publik; rahasia sejati (secret/service_role, kata sandi database, kata sandi akun) TIDAK PERNAH dikirim ke saya dan tidak masuk repo. Kunci publik dengan format baru `sb_publishable_...` bukan JWT: kirim hanya di header `apikey`, jangan di `Authorization` (yang itu hanya untuk token pengguna).
+- Pendaftaran bebas dimatikan di Supabase (Authentication > Sign In / Providers > Allow new users to sign up = mati), karena kunci publik ada di APK.
+- (20 Des 2026) Kode login (2a-1) sudah ditulis dan lolos pemeriksaan (31 tes): `CloudConfig.kt` (URL/kunci/pola alamat, KOSONG sampai pengguna mengirim nilainya), `Account.kt` (Role, Session, menu yang boleh dibuka), `Cloud.kt` (HTTP ke Supabase: masuk, ambil peran dari `profiles`, keluar), `AccountUi.kt` (kartu Akun di Pengaturan). Pengaman: selama `CloudConfig.ready()` salah (URL/kunci kosong) menu TIDAK dikunci dan kartu Akun tidak tampil, jadi build tanpa nilai server tidak mengunci pengguna dari Beranda/Paket. Belum dirilis; menunggu Project URL + kunci publik dari pengguna, lalu tes masuk sungguhan.
+- (20 Des 2026) Tahap 2a-2 (kirim ke cloud) ditulis: `Sync.kt` (aturan murni di `SyncRules`, pelaksana di `Sync`), `SyncJobService.kt`, hook `Sync.kick` di `Store.save` (hanya ruang MAIN) dan di `MainActivity.onResume`. Cara kerja: bandingkan isi HP dengan catatan `sync.json` (id → sidik data + kunci foto "nama:stamp" + hari + jenis; hari DONE yang sudah terkirim; pemilik akun; terakhir sukses; kode galat) dan kirim selisihnya, jadi tidak ada tempat lain yang perlu diubah. Urutan per paket: buang foto lama/kedaluwarsa, unggah foto (POST /storage/v1/object/photos/NAMA, x-upsert), lalu upsert baris (POST /rest/v1/parcels?on_conflict=id, batch 50, semua objek satu batch HARUS berkunci sama). Paket terhapus = baris "tombstone" (deleted=true) + hapus foto. "Sudah discan" tidak dikirim (urusan tiap HP). Foto hanya di cloud bila umur < N hari (Prefs `cloudPhotoAuto` default hidup, `cloudPhotoDays` default 7); logika kedaluwarsa ini sekaligus menjadi "hapus otomatis" tahap 2a-4 (tinggal UI + hapus manual + baris pemakaian). Gagal sinyal: `Outcome.OFFLINE`, dijadwalkan ulang lewat JobScheduler (butuh jaringan, backoff eksponensial). Berganti akun (userId beda) = catatan dimulai dari awal. Belum diuji terhadap server sungguhan (sandbox tidak bisa menjangkau Supabase); pengujian pertama di HP pengguna.
+- (21 Des 2026) Tahap 2a-3 (HP admin hanya lihat) ditulis: `Replica.kt` menarik `parcels` dan `days` (urut `updated_at`, `gt.<since>` di-URL-encode, halaman 500) ke penyimpanan lokal MAIN lewat `Store.applyReplica` (satu kali tulis), lalu mengunduh foto (`/storage/v1/object/authenticated/photos/NAMA`, tanpa kompres, lewat berkas `.part`). Catatan di `replica.json` (since, daysSince, known = id yang pernah datang dari cloud, want/have = foto). Foto 404 = sudah dihapus di cloud, dilepas dari daftar. `CloudRows.kt` = bentuk baris cloud (dua arah, ada uji bolak-balik dengan org.json sungguhan di gen.py). Admin: `Account.canEdit` menyembunyikan DONE, tombol tambah COD/OG (diganti pembuka daftar Paket), Edit dan Hapus; di server admin memang tidak boleh menulis (RLS). Penanda "sudah discan" tetap milik tiap HP (dipertahankan selama resi sama). Pemicu tarik: onResume, pindah ke Beranda/Paket (jeda 15 dtk), tombol "Segarkan sekarang"; tombol "Hapus N paket sisa percobaan" membersihkan paket lokal yang tidak pernah ada di cloud (hati-hati: HP kurir yang dipakai masuk sebagai admin akan kehilangan paket yang belum terkirim; ada dialog konfirmasi). `Cloud.authed` (perbarui token sekali bila kedaluwarsa) dipakai bersama oleh Sync dan Replica.
+- (21 Des 2026) Masuk memakai NAMA, bukan NIK: `Account.PEOPLE` memetakan "Arif Sholihin" (pengirim, who044058) dan "Ade Haryanto" (penerima, 01070638) ke akun tersembunyi di Supabase; kartu akun hanya menulis nama (label Kurir/Admin dihilangkan dari tampilan). Peran di server sudah ditukar: who044058 = courier (menulis), 01070638 = admin (melihat). Orang baru perlu ditambahkan ke `Account.PEOPLE`.
+- (22 Des 2026) Tahap 2a-4 kartu "Foto di cloud" (Pengaturan, untuk kedua akun): hapus otomatis hidup/mati + 3/5/7 hari (Prefs `cloudPhotoAuto/Days`, awal hidup 7 hari), pemakaian dari RPC `photo_usage` ("Terpakai: … dari 1 GB"), hapus manual. Pengirim (kurir): hanya salinan cloud; "Hapus semua foto di cloud" menghapus lewat daftar storage lalu mencatat `cloudPhotoCutoff` supaya foto lama tidak diunggah lagi. Penerima (admin): hapus otomatis membuang foto yang umurnya >= N hari dari cloud DAN dari HP (`Replica.cleanExpired`; foto kedaluwarsa tidak diunduh lagi), plus tombol "Hapus foto di cloud" dan "Hapus foto di HP ini". Admin menghapus di cloud butuh kebijakan `photos_delete` untuk peran admin (schema.sql sudah diubah; di proyek yang berjalan dijalankan sekali lewat SQL Editor).
+- (22 Des 2026) Menu -H disembunyikan untuk akun Arif Sholihin (`Account.WITHOUT_H`, who044058): bilah bawah hanya Beranda, Paket, Pengaturan; pintasan layar utama -H juga tidak membuka menu itu. Data -H di HP tidak dihapus.
+- (22 Des 2026) Bagikan dan Unduh (`Export.kt`): untuk foto (tampilan Foto, layar penuh, pratinjau di formulir) dan gambar barcode/QR dengan nomor resi (tampilan Barcode). Bagikan = pilihan bagikan Android lewat FileProvider (`cache/share/`, dibersihkan tiap kali). Unduh = galeri, folder Pictures/Once, lewat MediaStore (Android 10 ke atas; di bawah itu muncul pesan "pakai Bagikan"). Foto dibagikan apa adanya (sudah bercap).
+- (22 Des 2026) Tombol "Unduh semua foto hari ini (N)" di tampilan Foto: menyimpan semua foto pada daftar (jenis dan tanggal yang sedang dibuka) ke galeri/Once lewat `saveAllPhotos`; foto yang hilang dilewati dan dihitung di pesan hasil.
+- (22 Des 2026) Tombol "Unduh semua barcode hari ini (N)" di tampilan Barcode (`saveAllBarcodes`): menyimpan gambar barcode/QR + nomor resi untuk semua resi pada daftar yang sedang dibuka ke galeri/Once.
 
 ## Daftar keinginan yang menunggu kata "iya" (diminta pengguna 23 Des 2026, BELUM dibangun)
 Pengguna menyetujui SEMUA 8 poin dan ide besar di bawah sebagai rencana, tetapi minta dibangun NANTI, setelah ia berkata "iya".
@@ -15,7 +103,7 @@ Hasil pemeriksaan aplikasi (23 Des) yang mendasari daftar ini:
 - Belum ada notifikasi apa pun, lokal maupun push.
 - Barcode digambar dari nomor resi (`createBarcode`): tidak ada data barcode yang terpisah dari resi.
 
-### 1. Hapus semua (COD, OG, dan -H)
+### 1. Hapus semua (COD, OG, dan -H) [DIBANGUN v32]
 - Tiga aksi, karena barcode ikut resi: (a) hapus semua foto saja: berkas foto dihapus, nama foto tetap di data, tampilan memakai keadaan "Foto tidak ditemukan" yang sudah ada; `Sync` melihat berkas hilang, `photoWanted` salah, jadi salinan cloud ikut dihapus dan `photo_ok=false`. (b) hapus semuanya (resi + barcode + foto), lewat Sampah bila poin 4 sudah ada, dikirim ke cloud sebagai tombstone. (c) reset tanda "sudah discan" (`scanned=false`).
 - Tombol "Hapus…" di bagian Resi untuk COD, OG, dan -H. Cakupan: tanggal yang dibuka atau semua tanggal (untuk -H: kelompok yang dibuka atau semua -H).
 - Dua kali konfirmasi, menampilkan jumlah dan cakupan persis.
@@ -23,28 +111,28 @@ Hasil pemeriksaan aplikasi (23 Des) yang mendasari daftar ini:
 - Peringatkan: menghapus COD/OG di akun pengirim ikut menghapusnya di cloud dan di HP penerima.
 - Teknis: `Store.deleteMany`, `Store.clearPhotos`, `Store.resetScanned`, masing-masing satu kali tulis dan satu `Sync.kick`. Saat membangun, periksa menu Cek dan `Stamp` tahan terhadap berkas foto yang hilang.
 
-### 2. Bersihkan foto lama di HP + pemakaian memori
+### 2. Bersihkan foto lama di HP + pemakaian memori [DIBANGUN v33]
 - Kartu baru "Foto di HP" di Pengaturan: baris "Foto di HP: X MB (N foto)" (ukuran folder `foto/` dihitung di latar), pilihan hapus otomatis Mati / 14 / 30 / 60 hari (? nilai awal), dan tombol hapus manual.
 - Hanya berkas foto yang lebih tua dari N hari (menurut `entry.date`) dihapus; data paket tetap. Dijalankan saat aplikasi dibuka, paling sering sekali sehari, di thread latar. Berlaku untuk COD/OG dan -H.
 - Tulis di kartu: foto di cloud hanya bertahan sampai 7 hari, jadi setelah dibersihkan dari HP foto itu tidak ada lagi di mana pun.
 
-### 3. Cadangkan dan pulihkan
+### 3. Cadangkan dan pulihkan [DIBANGUN v33]
 - Ekspor satu berkas zip: data utama, data -H, hari DONE; foto opsional (? dua pilihan: "tanpa foto" kecil, "lengkap dengan foto" besar). Simpan lewat Storage Access Framework (`ACTION_CREATE_DOCUMENT`, tanpa izin penyimpanan) dan/atau Bagikan.
 - Pulihkan lewat `ACTION_OPEN_DOCUMENT` dengan konfirmasi (? gabung berdasarkan id tanpa menimpa yang lebih baru, atau ganti semua).
 - Akun pengirim: tombol "Pulihkan dari cloud" menarik barisnya sendiri dengan kode `Replica` yang sama (RLS mengizinkan courier membaca); foto hanya yang masih ada di cloud.
 - Setelah pulih, `Sync` mengirim selisihnya.
 
-### 4. Sampah 7 hari + Batalkan hapus
+### 4. Sampah 7 hari + Batalkan hapus [DIBANGUN v32]
 - Hapus (satu atau banyak, COD/OG/-H) memindahkan ke `sampah.json` (data, ruang, waktu hapus); foto dipindah ke `foto_sampah/`. Setelah 7 hari dihapus permanen saat aplikasi dibuka.
 - Layar "Sampah (N)": Pulihkan, Hapus permanen, Kosongkan (? di kartu Pengaturan atau tombol di daftar). Tulisan "Batalkan" beberapa detik setelah menghapus satu paket.
 - Cloud: hapus = tombstone; pulihkan = upsert lagi dengan `deleted=false`. Saat membangun, periksa `RowState` agar id yang muncul kembali setelah tombstone terkirim ulang, dan foto diunggah ulang.
 - HP penerima tidak punya sampah: yang dihapus di cloud langsung hilang di sana.
 
-### 5. Cari resi
+### 5. Cari resi [DIBANGUN v34]
 - Ikon kaca pembesar di baris atas menu Paket dan -H (dan admin juga). Ketik minimal 4 karakter (mis. 4 angka terakhir), cocok di bagian mana pun dari resi, semua tanggal.
 - Hasil: resi, tanggal, jenis, pembayaran/nominal. Ketuk = pindah ke tanggal dan jenis itu dan sorot resinya.
 
-### 6. Riwayat dan laporan
+### 6. Riwayat dan laporan [DIBANGUN v34]
 - Layar "Riwayat" dari Beranda: 7 hari / 30 hari / bulan ini. Per hari: jumlah COD dan OG, uang menurut pilihan jumlah yang sama (`SumChoice`), tanda DONE; total periode. Ketuk hari = buka Beranda tanggal itu.
 - Tombol "Bagikan ringkasan" sebagai teks siap tempel (tanggal, jumlah dan uang per bagian, daftar resi per jenis) lewat Bagikan Android. PDF/CSV (Excel) dipertimbangkan setelahnya. Admin juga bisa.
 
@@ -63,3 +151,8 @@ Hasil pemeriksaan aplikasi (23 Des) yang mendasari daftar ini:
 - Aplikasi: `Replica` menarik `flags`, `Sync` menutup tanda, UI di kartu daftar dan tampilan Foto. Nanti bisa dipasangkan dengan push (FCM) agar pengirim langsung diberi tahu.
 - Pertanyaan terbuka (?): apakah penerima juga bisa menandai "perlu cek nominal", apakah ada balasan dari pengirim, dan apakah tanda hilang otomatis saat DONE.
 
+### Catatan keamanan (23 Des)
+- Repo GitHub bersifat publik. Nama dan nomor akun masuk (`Account.PEOPLE`), URL proyek, dan kunci publik ada di kode, jadi siapa pun bisa menebak alamat masuknya; yang melindungi data hanya kata sandi (dan pendaftaran bebas yang sudah dimatikan; pengguna menjawab "sudah" pada 22 Des). Ingatkan pengguna memakai kata sandi panjang dan sulit ditebak.
+- (23 Des 2026) DIBANGUN poin 1 dan 4 (v32): `Trash.kt` (sampah.json + folder foto_sampah, 7 hari, pulihkan; resi yang sudah ada lagi dilewati), `BulkDelete.kt` ("Hapus…" di Resi: foto saja / semuanya / reset discan, cakupan tanggal ini atau semua tanggal, konfirmasi bertahap, bilah Batalkan 8 detik, layar Sampah, kartu Sampah di Pengaturan). Hapus satu paket kini ke Sampah (`MainActivity.trashOne`). `Store.entryToJson/entryFromJson` dipakai berkas data dan Sampah. Menu Cek melewati paket yang fotonya sudah dihapus.
+- (24 Des 2026) DIBANGUN poin 2 dan 3 (v33): `LocalPhotos.kt` + kartu "Foto di HP" (pemakaian folder foto, hapus otomatis Mati/14/30/60 hari, awal Mati, "Bersihkan sekarang"; jalan paling sering sekali sehari dari `MainActivity.onResume`; COD/OG hanya dibersihkan akun yang boleh menulis, -H selalu). `Backup.kt` + kartu "Cadangan": zip (`info.json`, `data.json`, `data_h.json`, `foto/`) lewat Storage Access Framework (`MainActivity.onActivityResult`), pulihkan hanya menggabung (id baru dan resi belum ada = tambah; versi lebih baru menang; tidak ada yang dihapus), nama foto di zip divalidasi (`Backup.safePhotoName`), akun penerima tidak memasukkan data COD/OG; akun pengirim juga punya "Pulihkan dari cloud" (`Backup.restoreFromCloud`, foto hanya yang masih ada di cloud). Kartu Foto di HP, Cadangan, dan Sampah kini tampil juga sebelum masuk (untuk -H).
+- (24 Des 2026) DIBANGUN poin 5 dan 6 (v34): `SearchUi.kt` (ikon kaca pembesar di bilah atas Paket dan -H; minimal 4 huruf/angka, potongan di mana pun dalam resi, semua tanggal pada menu itu; ketuk hasil = lompat ke tanggal dan jenis/kelompok -H, resi disorot dan digulir ke sana lewat `highlightId`/`highlightView`), `Report.kt` (`Finder`, `Report.range/days/dayText/periodText`), `HistoryUi.kt` (ikon jam di bilah atas Beranda: Riwayat 7 hari / 30 hari / bulan ini, jumlah paket dan uang menurut pilihan bagian uang, DONE, "Buka hari ini", "Bagikan" ringkasan harian + daftar resi, "Bagikan ringkasan" periode lewat menu bagikan teks). Admin bisa memakai keduanya.
