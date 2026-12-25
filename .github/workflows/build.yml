@@ -59,14 +59,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK="Once-v${GITHUB_RUN_NUMBER}.apk"
+          APK="Mbei-Paket-v${GITHUB_RUN_NUMBER}.apk"
           TAG="v${GITHUB_RUN_NUMBER}"
           cp proyek/app/build/outputs/apk/release/app-release.apk "$APK"
           # Catatan rilis = pesan commit (tanpa baris atribusi); dibaca aplikasi saat cek pembaruan.
           NOTES="$(git log -1 --format=%B | grep -v -E '^(Co-Authored-By|Claude-Session)' || true)"
           if [ -z "$(echo "$NOTES" | tr -d '[:space:]')" ]; then
-            NOTES="Pembaruan Once."
+            NOTES="Pembaruan Mbei Paket."
           fi
           printf '%s\n\nKetuk file .apk di bawah untuk mengunduh.\n' "$NOTES" > "$RUNNER_TEMP/catatan.txt"
-          gh release create "$TAG" "$APK" --title "Once $TAG" --notes-file "$RUNNER_TEMP/catatan.txt" --latest \
+          gh release create "$TAG" "$APK" --title "Mbei Paket $TAG" --notes-file "$RUNNER_TEMP/catatan.txt" --latest \
             || gh release upload "$TAG" "$APK" --clobber
