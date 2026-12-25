@@ -169,3 +169,12 @@ Hasil pemeriksaan aplikasi (23 Des) yang mendasari daftar ini:
   - Akun Ade (hanya-lihat): barcode, foto, Bagikan, Unduh; tanpa Edit dan Hapus.
   - Foto yang sudah terhapus otomatis: tampil "Foto sudah dihapus".
 - Teknis (perkiraan): ubah `listCard` di `ViewerTabs.kt`; pakai ulang `showPhoto`/`showBarcode`/`photoShareButtons`/`barcodeShareButtons`/`confirmDelete`/`edit`; state `openId` di MainActivity; render ulang hanya kartu terkait bila memungkinkan.
+
+### 11. Desain ulang seluruh aplikasi (25 Des 2026) — DICATAT, BELUM DIBANGUN (tunggu kata "iya")
+- Sumber: empat gambar rancangan dari pengguna (Beranda, Paket, -H, Pengaturan; bergaya kepala merah). Pengguna memilih mengganti **seluruh aplikasi sekaligus**. Gambar contoh J&T hanya inspirasi susunan; ikon/logo/ilustrasi dibuat sendiri, tidak menyalin merek.
+- Gaya umum: kepala layar merah (sudut bawah membulat, judul putih, penanda ✔ jam pil hijau muda, pilihan tanggal pil putih dengan panah merah, ikon cari putih); latar abu-abu muda; kartu putih bersudut bulat dengan bayangan tipis; ikon garis seragam (ganti emoji ✅/✔ dengan ikon centang; ikon salin di tombol Salin); tab bawah aktif merah (Paket memakai ikon kotak arsip); merah = warna utama pilihan aktif; Resi/Barcode/Foto/Cek tetap biru tua.
+- Beranda: "Belum DONE" jadi pil kecil di bawah total uang (tetap bisa diketuk, area ketuk cukup besar); COD/DFOD/OG tiga kolom dengan pil berlabel (centang tetap pilihan jumlah); dua kotak besar dengan lingkaran putih berikon + pil putih "N paket →"; tulisan besar **AMBIL DI KANTOR** dan **KIRIM PAKET**, tulisan kecil dihapus (keputusan pengguna menggantikan COD/OG di rancangan). Ikon Riwayat tetap di kepala Beranda (putih).
+- Paket dan -H: susunan tetap, gaya baru; -H kosong diberi ikon dan tulisan.
+- Pengaturan: kepala merah + tombol Keluar putih; kartu akun dengan avatar bulat berinisial buatan sendiri; Foto di cloud dengan batang pemakaian; baris "judul kiri, pilihan kanan"; Cadangan + Sampah satu kartu; kartu "Preferensi & Sistem" (Pengingat DONE, Bahasa, Suara dan getar, Jenis barcode + contoh kecil); kartu lain (pintasan -1H..-7H, pembaruan aplikasi, cek otomatis) tetap ada di bawahnya.
+- Layar lain (formulir, kamera, popup, Riwayat, Cari resi, Sampah, dialog): ikut gaya baru, isi dan fungsi tidak diubah.
+- Urutan usulan: desain ulang (#11) dulu, lalu #10 (ketuk kartu membuka keterangan) karena #10 memakai kartu yang baru.
