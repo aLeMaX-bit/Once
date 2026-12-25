@@ -178,3 +178,10 @@ Hasil pemeriksaan aplikasi (23 Des) yang mendasari daftar ini:
 - Pengaturan: kepala merah + tombol Keluar putih; kartu akun dengan avatar bulat berinisial buatan sendiri; Foto di cloud dengan batang pemakaian; baris "judul kiri, pilihan kanan"; Cadangan + Sampah satu kartu; kartu "Preferensi & Sistem" (Pengingat DONE, Bahasa, Suara dan getar, Jenis barcode + contoh kecil); kartu lain (pintasan -1H..-7H, pembaruan aplikasi, cek otomatis) tetap ada di bawahnya.
 - Layar lain (formulir, kamera, popup, Riwayat, Cari resi, Sampah, dialog): ikut gaya baru, isi dan fungsi tidak diubah.
 - Urutan usulan: desain ulang (#11) dulu, lalu #10 (ketuk kartu membuka keterangan) karena #10 memakai kartu yang baru.
+
+### 12. Ganti nama aplikasi "Once" menjadi "Mbei Paket" + logo baru (25 Des 2026) — DICATAT, BELUM DIBANGUN (tunggu kata "iya")
+- Permintaan pengguna: semua tulisan "Once" yang terlihat diganti "Mbei Paket"; ikon aplikasi diganti logo kiriman pengguna (tulisan putih miring "MBEI PAKET" dengan garis kecepatan di atas latar merah; karya pengguna sendiri).
+- Yang terlihat dan akan diganti: nama di layar utama HP (`app_name`), judul Beranda ("Once"), teks pembaruan ("pembaruan Once"), izin pasang aplikasi, teks cadangan ("cadangan Once"), nama berkas cadangan (`Mbei-Paket-cadangan-…zip`), judul ringkasan yang dibagikan ("Mbei Paket · …"), folder galeri (Pictures/Mbei Paket; foto lama di folder Once dibiarkan), nama rilis dan berkas APK (`Mbei-Paket-vN.apk`), catatan rilis.
+- Yang sengaja TIDAK diganti (agar HP yang sudah terpasang tetap bisa memperbarui dan data aman): `applicationId` `id.once.app` dan nama paket Kotlin, nama repositori GitHub `aLeMaX-bit/Once`, kunci tanda tangan, nama berkas data dalam aplikasi. Cadangan lama (`info.json` app=Once) tetap bisa dipulihkan.
+- Ikon: dari gambar logo dibuat ikon adaptif (latar merah + tulisan putih dalam zona aman) dan ikon bulat/lama (`mipmap`), semua ukuran.
+- Usulan: dikerjakan dalam rilis yang sama dengan #10 dan #11 (kata pengguna: "sekaligus"), setelah kata "iya".
