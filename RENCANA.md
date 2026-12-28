@@ -198,3 +198,18 @@ Hasil pemeriksaan aplikasi (23 Des) yang mendasari daftar ini:
 - Rancangan: kolom merah dibagi dua tumpuk: atas "1 PAKET" (alur sekarang), bawah "BANYAK PAKET". Kolom hijau KIRIM PAKET utuh. Mode BANYAK PAKET: kamera berulang (tombol Tambah), nama pelanggan dan total diisi sekali pada paket pertama; paket berikutnya otomatis ikut kelompok, kolom harga tidak muncul. Unggah = paket terakhir, menutup kelompok. Daftar menampilkan kepala kelompok "Nama · n paket · Rp total"; paket anggota di bawahnya. Total uang Beranda menghitung total kelompok SEKALI; jumlah paket menghitung tiap paket.
 - Belum dijawab pengguna (default yang diusulkan): angka di tombol atas = paket tunggal, tombol bawah = jumlah kelompok; kelompok ditutup dengan Unggah.
 - Pertanyaan teknis untuk saat membangun: di mana total disimpan (disarankan: pada catatan kelompok/paket pertama; paket anggota amount 0 + `groupId`); sinkron cloud mungkin butuh kolom baru dan satu kali SQL dari pengguna; hapus/edit paket pertama tidak boleh menghilangkan total; Sampah dan Cadangan harus ikut membawa kelompok; Ade (hanya-lihat) melihat kelompok yang sama.
+
+### 15. Laporan WhatsApp lebih rapi (27-28 Des 2026) [DIBANGUN v40, v41, v43]
+- Bentuk akhir (`Report.dayText/periodText`): `*MBEI PAKET*`, tanggal, baris DONE; kotak huruf lebar-tetap jumlah AWB (COD, NON COD, DFOD, OG; OG sudah termasuk CC_CASH); daftar "AMBIL DI KANTOR (n)" dan "OG (n)" dengan baris `n. resi · Rp...` (NON COD tanpa nominal, CC_CASH ditulis Rp0, karena tanpa biaya); di bawah tiap daftar garis `───────────── +` lalu jumlahnya tebal; paket ber-DFOD punya blok sendiri "DFOD (n)" nomor mulai 1 (pilihan B pengguna) berisi `resi · DFOD Rp...`; paling bawah garis ganda dan `*TOTAL  Rp...*`.
+- Laporan periode: kotak jumlah AWB, blok per hari dengan batang `▇` pembanding uang, lalu COD/OG dan TOTAL.
+- Pengguna menguji dengan menyalin contoh ke WA lebih dulu; garis tebal "━" tampil seperti balok putih di WA-nya, jadi dipakai garis tipis "─".
+
+### 16. Hitungan AWB: DFOD berdiri sendiri, kolom NON COD, kata "paket" jadi "AWB" (28 Des 2026) [DIBANGUN v42, v43]
+- Aturan: paket yang punya DFOD (`dfod > 0`) HANYA dihitung sebagai DFOD, tidak lagi sebagai NON COD (sebelumnya terhitung dobel: 12 COD + 7 NON COD + 1 DFOD = 20 padahal 19). `totalsOf().nonCodCount` mengecualikan paket ber-DFOD. Jumlah keempat kolom = jumlah AWB hari itu.
+- Kata "paket" untuk hitungan jadi "AWB" ("12 AWB", "19 AWB tercatat →", kotak "1 AWB" dan "BANYAK AWB"). Nama "Mbei Paket", menu "Paket", dan "KIRIM PAKET" tetap.
+
+### 17. Beranda jadi tabel + Pengaturan dirapikan (29 Des 2026) [DIBANGUN v44]
+- Kartu Total uang: judul + pil DONE sebaris, jumlah besar, tabel 4 baris (COD, NON COD, DFOD, OG): ikon centang di kiri (COD/DFOD/OG bisa diketuk untuk ikut dijumlahkan; NON COD tanpa centang dan tanpa tulisan uang), jumlah AWB, uang rata kanan. Chip biru "COD + DFOD + OG" dihapus.
+- Kotak merah atas: lencana "N AWB tercatat →" agar tidak bertabrakan dengan judul "1 AWB".
+- Pengaturan: judul bagian (AKUN, FOTO, CADANGAN & SAMPAH, PREFERENSI, LAINNYA); pilihan 2 opsi di kanan nama selebar 170 dp; pilihan 3-4 opsi ("Foto disimpan", "Hapus foto lama otomatis") ditumpuk di bawah nama (`stackedRow`); keterangan dipersingkat; tombol kecil "Segarkan"/"Kirim sekarang" di kartu akun; dua tombol hapus foto berdampingan; Sampah jadi baris dengan tombol "Buka" di kartu Cadangan; "Pintasan layar utama" dilipat (tertutup bawaan) di kartu Lainnya bersama Pembaruan aplikasi.
+- Penyebab teks Pengaturan pecah huruf: pilihan 4 opsi memakai lebar tetap 250 dp (`settingRow`), tinggal sisa kecil untuk nama.
